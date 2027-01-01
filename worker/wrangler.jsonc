@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pastelpress-autoposter",
+  "main": "worker.js",
+  "compatibility_date": "2027-01-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "PASTELPRESS_KV",
+      "id": "732a3c7bdaab42108c532a4c26d8deef"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "17 3 * * *",
+      "47 8 * * *",
+      "43 13 * * *"
+    ]
+  }
+}
