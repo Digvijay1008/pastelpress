@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PastelPress Nails — Automation Dashboard</title>
+<style>
+  :root {
+    --bg: #FAF7F4;
+    --surface: #FFFFFF;
+    --ink: #241A1F;
+    --muted: #6E5E65;
+    --line: #ECE4DE;
+    --rose: #B96B78;
+    --rose-soft: #F7ECEE;
+    --sage: #5E755C;
+    --sage-soft: #ECF2EB;
+    --plum: #4B2E3E;
+    --gold: #A98245;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 28px 20px 60px;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 26px;
+  }
+  .brand h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-top: 4px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .badge.ok { background: var(--sage-soft); color: var(--sage); border-color: #CFE0CC; }
+  .badge.ai { background: var(--rose-soft); color: var(--rose); border-color: #EBCED3; }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .kpi-label {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .kpi-val {
+    font-size: 1.7rem;
+    font-weight: 700;
+    margin-top: 6px;
+    letter-spacing: -0.02em;
+  }
+  .kpi-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+  h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-wrap { width: 100%; height: 190px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+  }
+  .bar-track {
+    grid-column: 1 / -1;
+    height: 7px;
+    background: #F1EAE5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; background: var(--rose); border-radius: 999px; }
+
+  .safeguards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .sg {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.84rem;
+  }
+  .sg strong { display: block; margin-bottom: 2px; font-size: 0.86rem; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  input[type="search"], select {
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.88rem;
+  }
+  input[type="search"] { flex: 1; min-width: 220px; }
+  .pill-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill-btn.active {
+    background: var(--plum);
+    color: #fff;
+    border-color: var(--plum);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td {
+    text-align: left;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #F6F1EC;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    position: sticky;
+    top: 0;
+  }
+  tr:last-child td { border-bottom: none; }
+  .status-pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .status-Ready { background: #FBF4E4; color: #8A6520; }
+  .status-Posted { background: var(--sage-soft); color: var(--sage); }
+  .muted { color: var(--muted); font-size: 0.78rem; }
+  footer {
+    margin-top: 24px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>PastelPress Nails — Automation Hub</h1>
+      <p>Connected Pinterest: <strong>@PastelPressNails</strong> &middot; Monthly 100-image pipeline &middot; Updated <span id="updatedAt"></span></p>
+    </div>
+    <div class="badges">
+      <span class="badge ok">&#9679; Pinterest Active (Composio)</span>
+      <span class="badge ok">&#9679; Cloudflare Pages (No Card)</span>
+      <span class="badge ai">AI_MODIFIED Disclosure On</span>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>
+        <span>90-Day Daily Impressions</span>
+        <span class="muted">Peak: 4,544 (Dec 29)</span>
+      </h2>
+      <div class="chart-wrap" id="chart"></div>
+    </div>
+    <div class="card">
+      <h2><span>Board Distribution (100 Pins)</span></h2>
+      <div id="boards"></div>
+    </div>
+  </section>
+
+  <section class="safeguards">
+    <div class="sg"><strong>Human-Like Pacing</strong>3–4 pins/day across randomized morning, afternoon &amp; evening windows</div>
+    <div class="sg"><strong>No Duplicates</strong>Deduplicated 100 unique images (replaced bloated 45,730-row sheet)</div>
+    <div class="sg"><strong>AI Policy Compliant</strong>Labels Google Flow visuals with <code>ai_disclosure_values: ["AI_MODIFIED"]</code></div>
+    <div class="sg"><strong>Zero-Card Hosting</strong>Cloudflare Pages serves full-res 768×1376 images &amp; this dashboard free</div>
+  </section>
+
+  <section class="card" style="padding: 18px 20px;">
+    <h2>
+      <span>Publishing Queue</span>
+      <span class="muted" id="queueCount"></span>
+    </h2>
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search title, filename, theme, or board..." />
+      <select id="boardFilter"><option value="">All Boards</option></select>
+      <button class="pill-btn active" data-filter="all">All (100)</button>
+      <button class="pill-btn" data-filter="Ready">Ready (98)</button>
+      <button class="pill-btn" data-filter="Already Posted">Posted (2)</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date &amp; Slot (IST)</th>
+            <th>Pinterest Title &amp; File</th>
+            <th>Board</th>
+            <th>Priority</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    PastelPress Nails &middot; Powered by Composio MCP &amp; Cloudflare Pages (Free Tier, No Card Required)
+  </footer>
+</div>
+
+<script>
+const DATA = {"summary": {"ENGAGEMENT": 6802, "ENGAGEMENT_RATE": 0.026444494553258327, "IMPRESSION": 257218, "OUTBOUND_CLICK": 24, "OUTBOUND_CLICK_RATE": 9.330606722702144e-05, "PIN_CLICK": 6288, "PIN_CLICK_RATE": 0.024446189613479618, "SAVE": 482, "SAVE_RATE": 0.0018738968501426805}, "daily": [{"date": "2026-10-04", "imp": 2144, "save": 3, "click": 47}, {"date": "2026-10-05", "imp": 2600, "save": 7, "click": 51}, {"date": "2026-10-06", "imp": 2823, "save": 9, "click": 61}, {"date": "2026-10-07", "imp": 2991, "save": 5, "click": 61}, {"date": "2026-10-08", "imp": 2741, "save": 3, "click": 64}, {"date": "2026-10-09", "imp": 2969, "save": 6, "click": 76}, {"date": "2026-10-10", "imp": 2865, "save": 6, "click": 76}, {"date": "2026-10-11", "imp": 2246, "save": 3, "click": 46}, {"date": "2026-10-12", "imp": 2543, "save": 2, "click": 56}, {"date": "2026-10-13", "imp": 2982, "save": 9, "click": 92}, {"date": "2026-10-14", "imp": 3326, "save": 2, "click": 83}, {"date": "2026-10-15", "imp": 3427, "save": 6, "click": 74}, {"date": "2026-10-16", "imp": 3319, "save": 5, "click": 84}, {"date": "2026-10-17", "imp": 3071, "save": 2, "click": 90}, {"date": "2026-10-18", "imp": 2353, "save": 3, "click": 56}, {"date": "2026-10-19", "imp": 2620, "save": 1, "click": 45}, {"date": "2026-10-20", "imp": 2504, "save": 4, "click": 56}, {"date": "2026-10-21", "imp": 2980, "save": 5, "click": 64}, {"date": "2026-10-22", "imp": 3161, "save": 5, "click": 62}, {"date": "2026-10-23", "imp": 3126, "save": 2, "click": 69}, {"date": "2026-10-24", "imp": 2853, "save": 3, "click": 56}, {"date": "2026-10-25", "imp": 2283, "save": 3, "click": 46}, {"date": "2026-10-26", "imp": 2477, "save": 4, "click": 65}, {"date": "2026-10-27", "imp": 2740, "save": 4, "click": 61}, {"date": "2026-10-28", "imp": 2900, "save": 4, "click": 62}, {"date": "2026-10-29", "imp": 2915, "save": 4, "click": 94}, {"date": "2026-10-30", "imp": 2701, "save": 5, "click": 67}, {"date": "2026-10-31", "imp": 2496, "save": 3, "click": 58}, {"date": "2026-11-01", "imp": 2005, "save": 4, "click": 50}, {"date": "2026-11-02", "imp": 2555, "save": 6, "click": 71}, {"date": "2026-11-03", "imp": 2530, "save": 3, "click": 58}, {"date": "2026-11-04", "imp": 3057, "save": 6, "click": 54}, {"date": "2026-11-05", "imp": 3180, "save": 5, "click": 88}, {"date": "2026-11-06", "imp": 3409, "save": 6, "click": 85}, {"date": "2026-11-07", "imp": 2988, "save": 2, "click": 65}, {"date": "2026-11-08", "imp": 2342, "save": 2, "click": 55}, {"date": "2026-11-09", "imp": 2797, "save": 5, "click": 68}, {"date": "2026-11-10", "imp": 2961, "save": 4, "click": 59}, {"date": "2026-11-11", "imp": 3524, "save": 6, "click": 79}, {"date": "2026-11-12", "imp": 3464, "save": 6, "click": 65}, {"date": "2026-11-13", "imp": 3101, "save": 7, "click": 84}, {"date": "2026-11-14", "imp": 2578, "save": 5, "click": 64}, {"date": "2026-11-15", "imp": 1790, "save": 4, "click": 34}, {"date": "2026-11-16", "imp": 2242, "save": 1, "click": 49}, {"date": "2026-11-17", "imp": 2603, "save": 4, "click": 62}, {"date": "2026-11-18", "imp": 3015, "save": 8, "click": 81}, {"date": "2026-11-19", "imp": 3208, "save": 9, "click": 92}, {"date": "2026-11-20", "imp": 3077, "save": 6, "click": 74}, {"date": "2026-11-21", "imp": 2473, "save": 14, "click": 67}, {"date": "2026-11-22", "imp": 2259, "save": 5, "click": 58}, {"date": "2026-11-23", "imp": 2892, "save": 6, "click": 79}, {"date": "2026-11-24", "imp": 3088, "save": 4, "click": 80}, {"date": "2026-11-25", "imp": 3221, "save": 8, "click": 97}, {"date": "2026-11-26", "imp": 3223, "save": 12, "click": 89}, {"date": "2026-11-27", "imp": 3197, "save": 3, "click": 84}, {"date": "2026-11-28", "imp": 2973, "save": 1, "click": 86}, {"date": "2026-11-29", "imp": 2343, "save": 3, "click": 56}, {"date": "2026-11-30", "imp": 2965, "save": 5, "click": 70}, {"date": "2026-12-01", "imp": 3410, "save": 4, "click": 85}, {"date": "2026-12-02", "imp": 3367, "save": 7, "click": 75}, {"date": "2026-12-03", "imp": 3113, "save": 5, "click": 92}, {"date": "2026-12-04", "imp": 2916, "save": 7, "click": 64}, {"date": "2026-12-05", "imp": 3149, "save": 7, "click": 73}, {"date": "2026-12-06", "imp": 2410, "save": 3, "click": 55}, {"date": "2026-12-07", "imp": 2558, "save": 9, "click": 70}, {"date": "2026-12-08", "imp": 2278, "save": 5, "click": 71}, {"date": "2026-12-09", "imp": 2794, "save": 7, "click": 67}, {"date": "2026-12-10", "imp": 3041, "save": 5, "click": 68}, {"date": "2026-12-11", "imp": 2987, "save": 11, "click": 80}, {"date": "2026-12-12", "imp": 2999, "save": 7, "click": 68}, {"date": "2026-12-13", "imp": 2711, "save": 6, "click": 65}, {"date": "2026-12-14", "imp": 3195, "save": 5, "click": 71}, {"date": "2026-12-15", "imp": 3219, "save": 8, "click": 80}, {"date": "2026-12-16", "imp": 3268, "save": 8, "click": 78}, {"date": "2026-12-17", "imp": 3512, "save": 3, "click": 94}, {"date": "2026-12-18", "imp": 3801, "save": 11, "click": 97}, {"date": "2026-12-19", "imp": 2916, "save": 9, "click": 78}, {"date": "2026-12-20", "imp": 2715, "save": 3, "click": 74}, {"date": "2026-12-21", "imp": 3961, "save": 8, "click": 89}, {"date": "2026-12-22", "imp": 3991, "save": 6, "click": 106}, {"date": "2026-12-23", "imp": 3804, "save": 6, "click": 91}, {"date": "2026-12-24", "imp": 2381, "save": 3, "click": 62}, {"date": "2026-12-25", "imp": 1493, "save": 1, "click": 40}, {"date": "2026-12-26", "imp": 2797, "save": 6, "click": 70}, {"date": "2026-12-27", "imp": 2646, "save": 11, "click": 66}, {"date": "2026-12-28", "imp": 4020, "save": 9, "click": 102}, {"date": "2026-12-29", "imp": 4544, "save": 14, "click": 137}, {"date": "2026-12-30", "imp": 4006, "save": 10, "click": 95}], "boards": {"nails": 34, "🔮 Trending Nail Aesthetics": 37, "🎓 Prom & Event Nails": 8, "💅 French Tip Variations": 4, "💎 Nail Shapes Hub": 9, "spring nails": 8}, "queue": [{"id": "PP-001", "file": "Green_square_nails_with_gold_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Square", "priority": "P2", "board": "nails", "title": "Emerald Green & Gold Square Nails | Luxury Gel Manicure", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2026-09-13", "slot": "-", "status": "Already Posted", "pin_id": ""}, {"id": "PP-002", "file": "Square_green_nails_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Square", "priority": "P2", "board": "nails", "title": "Sage Green Square Nails | Fresh Evergreen Manicure", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2026-09-13", "slot": "-", "status": "Already Posted", "pin_id": ""}, {"id": "PP-003", "file": "Almond_nails_with_gradient_202609051736.jpeg", "cluster": "Emerald & Metallic Chrome", "shape": "Almond", "priority": "P1", "board": "nails", "title": "Olive & Gold Chrome Almond Nails | Cozy Aesthetic Manicure", "desc": "Metallic olive-to-gold chrome almond nails paired with cozy knitwear. Save this bold, glossy chrome manicure to your nail inspo board!", "date": "2027-01-02", "slot": "09:33", "status": "Ready", "pin_id": ""}, {"id": "PP-004", "file": "Brown_nails_near_autumn_leaves_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Classic", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Creamy Latte Brown Nails | Low-Maintenance 2027 Look", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-02", "slot": "12:41", "status": "Ready", "pin_id": ""}, {"id": "PP-005", "file": "Burgundy_almond_nails_with_glitter_202609051736.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Almond", "priority": "P1", "board": "🎓 Prom & Event Nails", "title": "Deep Garnet Almond Manicure | Timeless Bold Nails", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-02", "slot": "17:43", "status": "Ready", "pin_id": ""}, {"id": "PP-006", "file": "Nude_nails_with_gold_lines_202609051736.jpeg", "cluster": "Pearl Chrome & Gold Micro-French", "shape": "Classic", "priority": "P1", "board": "💅 French Tip Variations", "title": "Minimalist Gold Micro-French Classic Nails | 2027 Nail Inspo", "desc": "Elevated neutral nails with razor-thin gold accents—one of 2027's top quiet luxury nail trends. Save this look for your next gel or press-on appointment. Tap the link for our nail prep & shape guide.", "date": "2027-01-02", "slot": "21:07", "status": "Ready", "pin_id": ""}, {"id": "PP-007", "file": "Almond_nails_with_gradient_202609051736_2.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Soft Almond Ombré Chrome Nails | Luminous 2027 Trend", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-03", "slot": "09:55", "status": "Ready", "pin_id": ""}, {"id": "PP-008", "file": "Caramel_squoval_nails_with_shimmer_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Squoval", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Caramel Shimmer Squoval Nails | Warm Winter Neutral", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-03", "slot": "13:31", "status": "Ready", "pin_id": ""}, {"id": "PP-009", "file": "Burgundy_almond_nails_with_glitter_202609051736_2.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Almond", "priority": "P1", "board": "🎓 Prom & Event Nails", "title": "Dark Burgundy Almond Glitter Nails | Luxe Winter Inspo", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-03", "slot": "19:14", "status": "Ready", "pin_id": ""}, {"id": "PP-010", "file": "Nude_nails_with_gold_tips_202609051736.jpeg", "cluster": "Pearl Chrome & Gold Micro-French", "shape": "Classic", "priority": "P1", "board": "💅 French Tip Variations", "title": "Nude Nails with Delicate Gold Tips | Quiet Luxury Manicure", "desc": "Elevated neutral nails with razor-thin gold accents—one of 2027's top quiet luxury nail trends. Save this look for your next gel or press-on appointment. Tap the link for our nail prep & shape guide.", "date": "2027-01-04", "slot": "09:15", "status": "Ready", "pin_id": ""}, {"id": "PP-011", "file": "Almond_nails_with_gradient_202609051736_3.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "nails", "title": "Pearl Aura & Ombré Almond Nails for a Fresh Start (2)", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-04", "slot": "13:58", "status": "Ready", "pin_id": ""}, {"id": "PP-012", "file": "Espresso_brown_almond_nails_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Almond", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Deep Coffee Brown Almond Nails for Short & Medium Lengths", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-04", "slot": "19:21", "status": "Ready", "pin_id": ""}, {"id": "PP-013", "file": "Burgundy_almond_nails_with_glitter_202609051736_3.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Almond", "priority": "P1", "board": "🎓 Prom & Event Nails", "title": "Deep Garnet Almond Manicure | Timeless Bold Nails (2)", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-05", "slot": "09:27", "status": "Ready", "pin_id": ""}, {"id": "PP-014", "file": "Nude_nails_with_gold_tips_202609051736_2.jpeg", "cluster": "Pearl Chrome & Gold Micro-French", "shape": "Classic", "priority": "P1", "board": "💅 French Tip Variations", "title": "Minimalist Gold Micro-French Classic Nails | 2027 Nail Inspo (2)", "desc": "Elevated neutral nails with razor-thin gold accents—one of 2027's top quiet luxury nail trends. Save this look for your next gel or press-on appointment. Tap the link for our nail prep & shape guide.", "date": "2027-01-05", "slot": "13:11", "status": "Ready", "pin_id": ""}, {"id": "PP-015", "file": "Almond_nails_with_gradient_202609051736_4.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Soft Almond Ombré Chrome Nails | Luminous 2027 Trend (2)", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-05", "slot": "16:49", "status": "Ready", "pin_id": ""}, {"id": "PP-016", "file": "Espresso_brown_almond_nails_202609051736_2.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Almond", "priority": "P1", "board": "💎 Nail Shapes Hub", "title": "Glossy Chocolate Brown Almond Manicure | Quiet Luxury", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-05", "slot": "21:02", "status": "Ready", "pin_id": ""}, {"id": "PP-017", "file": "Burgundy_almond_nails_with_glitter_202609051736_4.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Almond", "priority": "P1", "board": "🎓 Prom & Event Nails", "title": "Dark Burgundy Almond Glitter Nails | Luxe Winter Inspo (2)", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-06", "slot": "10:06", "status": "Ready", "pin_id": ""}, {"id": "PP-018", "file": "Nude_nails_with_gold_tips_202609051736_3.jpeg", "cluster": "Pearl Chrome & Gold Micro-French", "shape": "Classic", "priority": "P1", "board": "💅 French Tip Variations", "title": "Classy Gold Line Nail Art for Winter & Everyday Wear", "desc": "Elevated neutral nails with razor-thin gold accents—one of 2027's top quiet luxury nail trends. Save this look for your next gel or press-on appointment. Tap the link for our nail prep & shape guide.", "date": "2027-01-06", "slot": "15:28", "status": "Ready", "pin_id": ""}, {"id": "PP-019", "file": "Almond_nails_with_ombré_finish_202609051736.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "nails", "title": "Pearl Aura & Ombré Almond Nails for a Fresh Start (3)", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-06", "slot": "19:18", "status": "Ready", "pin_id": ""}, {"id": "PP-020", "file": "Espresso_brown_almond_nails_202609051736_3.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Almond", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Deep Coffee Brown Almond Nails for Short & Medium Lengths (2)", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-07", "slot": "08:52", "status": "Ready", "pin_id": ""}, {"id": "PP-021", "file": "Plum_nails_with_gold_accent_202609051736.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Classic", "priority": "P1", "board": "🎓 Prom & Event Nails", "title": "Deep Plum & Gold Foil Nails | Luxury Winter Manicure", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-07", "slot": "14:09", "status": "Ready", "pin_id": ""}, {"id": "PP-022", "file": "Almond_nails_with_ombré_finish_202609051736_2.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Soft Almond Ombré Chrome Nails | Luminous 2027 Trend (3)", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-07", "slot": "18:46", "status": "Ready", "pin_id": ""}, {"id": "PP-023", "file": "Espresso_brown_almond_nails_202609051736_4.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Almond", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Glossy Chocolate Brown Almond Manicure | Quiet Luxury (2)", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-08", "slot": "09:04", "status": "Ready", "pin_id": ""}, {"id": "PP-024", "file": "Plum_nails_with_gold_accent_202609051736_2.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Classic", "priority": "P1", "board": "🎓 Prom & Event Nails", "title": "Moody Plum Gel Nails | Chic January 2027 Nail Ideas", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-08", "slot": "13:18", "status": "Ready", "pin_id": ""}, {"id": "PP-025", "file": "Almond_nails_with_ombré_finish_202609051736_3.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "nails", "title": "Pearl Aura & Ombré Almond Nails for a Fresh Start (4)", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-08", "slot": "16:27", "status": "Ready", "pin_id": ""}, {"id": "PP-026", "file": "Manicure_with_brown_swirl_accent_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Classic", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Mocha Swirl Manicure on Sheer Base | 2027 Nail Ideas", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-08", "slot": "21:03", "status": "Ready", "pin_id": ""}, {"id": "PP-027", "file": "Plum_nails_with_gold_accent_202609051736_3.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Classic", "priority": "P1", "board": "🎓 Prom & Event Nails", "title": "Deep Plum & Gold Foil Nails | Luxury Winter Manicure (2)", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-09", "slot": "10:03", "status": "Ready", "pin_id": ""}, {"id": "PP-028", "file": "Almond_ombré_nails_with_chrome_202609051736.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "nails", "title": "Glazed Neutral Gradient Almond Manicure | Everyday Inspo", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-09", "slot": "14:21", "status": "Ready", "pin_id": ""}, {"id": "PP-029", "file": "Manicure_with_brown_swirl_accent_202609051736_2.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Classic", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Mocha Swirl Manicure on Sheer Base | 2027 Nail Ideas (2)", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-09", "slot": "19:53", "status": "Ready", "pin_id": ""}, {"id": "PP-030", "file": "Plum_nails_with_gold_accent_202609051736_4.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Classic", "priority": "P1", "board": "🎓 Prom & Event Nails", "title": "Moody Plum Gel Nails | Chic January 2027 Nail Ideas (2)", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-10", "slot": "09:34", "status": "Ready", "pin_id": ""}, {"id": "PP-031", "file": "Creamy_vanilla_nails_with_star_202609051736.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Classic", "priority": "P1", "board": "nails", "title": "Vanilla Chrome Classic Nails with Gold Stars | Winter 2027", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-10", "slot": "14:09", "status": "Ready", "pin_id": ""}, {"id": "PP-032", "file": "Mocha_manicure_short_round_shape_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Short Round", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Soft Mocha Short Round Nails | Clean Girl Everyday Manicure", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-10", "slot": "18:28", "status": "Ready", "pin_id": ""}, {"id": "PP-033", "file": "Red_chrome_coffin_nails_202609051736.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Coffin", "priority": "P1", "board": "nails", "title": "Deep Red Mirror Chrome Nails | Bold Evening Inspo", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-11", "slot": "08:25", "status": "Ready", "pin_id": ""}, {"id": "PP-034", "file": "Minimalist_almond_nails_with_shi…_202609051736.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "nails", "title": "Cashmere Pearl Almond Nails | Minimalist Winter 2027", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-11", "slot": "13:26", "status": "Ready", "pin_id": ""}, {"id": "PP-035", "file": "Mocha_one-color_manicure_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Classic", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Creamy Latte Brown Nails | Low-Maintenance 2027 Look (2)", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-11", "slot": "17:30", "status": "Ready", "pin_id": ""}, {"id": "PP-036", "file": "Red_chrome_coffin_nails_202609051736_2.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Coffin", "priority": "P1", "board": "nails", "title": "Glazed Wine Red Coffin Manicure | Velvet Chrome Vibe", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-11", "slot": "20:46", "status": "Ready", "pin_id": ""}, {"id": "PP-037", "file": "Neutral_almond_nails_with_shimmer_202609051736.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "nails", "title": "Soft Milky Nude Almond Nails | Salon-Worthy Everyday Inspo", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-12", "slot": "10:01", "status": "Ready", "pin_id": ""}, {"id": "PP-038", "file": "Nude_manicure_with_brown_swirl_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Classic", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Mocha Swirl Manicure on Sheer Base | 2027 Nail Ideas (3)", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-12", "slot": "14:22", "status": "Ready", "pin_id": ""}, {"id": "PP-039", "file": "Red_chrome_coffin_nails_202609051736_3.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Coffin", "priority": "P1", "board": "nails", "title": "Black Cherry Chrome Coffin Nails | Winter 2027 Statement", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-12", "slot": "18:38", "status": "Ready", "pin_id": ""}, {"id": "PP-040", "file": "Neutral_almond_nails_with_shimmer_202609051736_2.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Sheer Neutral Shimmer Almond Manicure | Quiet Luxury", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-13", "slot": "10:05", "status": "Ready", "pin_id": ""}, {"id": "PP-041", "file": "Soft_mocha_manicure_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Classic", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Soft Mocha Classic Nails | Clean Girl Everyday Manicure", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-13", "slot": "15:36", "status": "Ready", "pin_id": ""}, {"id": "PP-042", "file": "Wine_red_coffin_nails_202609051736.jpeg", "cluster": "Black Cherry & Wine Chrome", "shape": "Coffin", "priority": "P1", "board": "nails", "title": "Rich Burgundy Gel Set | Statement 2027 Nail Trend", "desc": "Black cherry, deep plum, and glazed garnet are the standout moody nail shades for Winter 2027. Save this set for your next salon visit or event. Tap the link for our nail durability & prep guide.", "date": "2027-01-13", "slot": "20:12", "status": "Ready", "pin_id": ""}, {"id": "PP-043", "file": "Neutral_almond_nails_with_shimmer_202609051736_3.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Almond", "priority": "P1", "board": "nails", "title": "Cashmere Pearl Almond Nails | Minimalist Winter 2027 (2)", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-14", "slot": "08:47", "status": "Ready", "pin_id": ""}, {"id": "PP-044", "file": "Soft_mocha_manicure_202609051736_2.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Classic", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Soft Mocha Classic Nails | Clean Girl Everyday Manicure (2)", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-14", "slot": "12:28", "status": "Ready", "pin_id": ""}, {"id": "PP-045", "file": "Nude_pink_manicure_with_swirl_202609051736.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Classic", "priority": "P1", "board": "nails", "title": "Sheer Neutral Shimmer Classic Manicure | Quiet Luxury", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-14", "slot": "17:57", "status": "Ready", "pin_id": ""}, {"id": "PP-046", "file": "Square_brown_nails_near_leaves_202609051736.jpeg", "cluster": "Espresso & Clay Neutrals", "shape": "Square", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Soft Mocha Square Nails | Clean Girl Everyday Manicure", "desc": "Rich espresso, soft mocha, and caramel shimmer remain top saves in January 2027 for anyone who loves chic, wearable neutrals. Save to your nail board and click the link for our at-home manicure prep checklist.", "date": "2027-01-14", "slot": "21:00", "status": "Ready", "pin_id": ""}, {"id": "PP-047", "file": "Vanilla_nails_with_gold_star_202609051736.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Classic", "priority": "P1", "board": "nails", "title": "Dainty Gold Star Nail Art on Milky Nude Base", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-15", "slot": "08:42", "status": "Ready", "pin_id": ""}, {"id": "PP-048", "file": "Vanilla_nails_with_gold_star_202609051736_2.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Classic", "priority": "P1", "board": "🔮 Trending Nail Aesthetics", "title": "Celestial Creamy Vanilla Manicure | Clean Girl Nail Inspo", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-15", "slot": "14:53", "status": "Ready", "pin_id": ""}, {"id": "PP-049", "file": "Vanilla_nails_with_gold_star_202609051736_3.jpeg", "cluster": "Pearl Chrome & Neutral Shimmer", "shape": "Classic", "priority": "P1", "board": "nails", "title": "Vanilla Chrome Classic Nails with Gold Stars | Winter 2027 (2)", "desc": "A soft, luminous finish over a clean neutral base is dominating January 2027 nail feeds. Save for your next manicure or DIY press-on set. Tap the link for nail care tips and shape guides.", "date": "2027-01-15", "slot": "18:54", "status": "Ready", "pin_id": ""}, {"id": "PP-050", "file": "Almond_nails_in_sage_green_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Almond", "priority": "P2", "board": "nails", "title": "Sage Green Almond Nails | Fresh Evergreen Manicure", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-16", "slot": "10:02", "status": "Ready", "pin_id": ""}, {"id": "PP-051", "file": "Mauve_pink_matte_short_nails_202609051736.jpeg", "cluster": "Clean Girl Mauve & Botanical", "shape": "Classic", "priority": "P2", "board": "💎 Nail Shapes Hub", "title": "Dusty Rose Mauve Manicure | Clean Girl Nail Trend 2027", "desc": "Short, impeccably prepped squoval and round nails with soft mauve or botanical accents are huge for 2027. Pin for inspiration and check the link for our healthy natural nail care routine.", "date": "2027-01-16", "slot": "15:40", "status": "Ready", "pin_id": ""}, {"id": "PP-052", "file": "Emerald_green_square_nails_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Square", "priority": "P2", "board": "nails", "title": "Glossy Soft Green Square Nails | Minimalist Everyday Look", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-16", "slot": "19:28", "status": "Ready", "pin_id": ""}, {"id": "PP-053", "file": "Mauve_pink_short_nails_matte_202609051736.jpeg", "cluster": "Clean Girl Mauve & Botanical", "shape": "Classic", "priority": "P2", "board": "💎 Nail Shapes Hub", "title": "Short Matte Mauve Pink Nails | Quiet Luxury Everyday Set", "desc": "Short, impeccably prepped squoval and round nails with soft mauve or botanical accents are huge for 2027. Pin for inspiration and check the link for our healthy natural nail care routine.", "date": "2027-01-17", "slot": "09:54", "status": "Ready", "pin_id": ""}, {"id": "PP-054", "file": "Green_almond_nails_on_fabric_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Almond", "priority": "P2", "board": "nails", "title": "Sage Green Almond Nails | Fresh Evergreen Manicure (2)", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-17", "slot": "13:15", "status": "Ready", "pin_id": ""}, {"id": "PP-055", "file": "Short_mauve_matte_nails_202609051736.jpeg", "cluster": "Clean Girl Mauve & Botanical", "shape": "Classic", "priority": "P2", "board": "💎 Nail Shapes Hub", "title": "Short Matte Mauve Pink Nails | Quiet Luxury Everyday Set (2)", "desc": "Short, impeccably prepped squoval and round nails with soft mauve or botanical accents are huge for 2027. Pin for inspiration and check the link for our healthy natural nail care routine.", "date": "2027-01-17", "slot": "16:40", "status": "Ready", "pin_id": ""}, {"id": "PP-056", "file": "Green_almond_nails_on_fabric_202609051736_2.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Almond", "priority": "P2", "board": "💎 Nail Shapes Hub", "title": "Calm Sage Almond Gel Set | Save for Your Next Appointment", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-17", "slot": "21:19", "status": "Ready", "pin_id": ""}, {"id": "PP-057", "file": "Short_nails_in_mauve_pink_202609051736.jpeg", "cluster": "Clean Girl Mauve & Botanical", "shape": "Classic", "priority": "P2", "board": "💎 Nail Shapes Hub", "title": "Dusty Rose Mauve Manicure | Clean Girl Nail Trend 2027 (2)", "desc": "Short, impeccably prepped squoval and round nails with soft mauve or botanical accents are huge for 2027. Pin for inspiration and check the link for our healthy natural nail care routine.", "date": "2027-01-18", "slot": "09:32", "status": "Ready", "pin_id": ""}, {"id": "PP-058", "file": "Green_square_nails_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Square", "priority": "P2", "board": "nails", "title": "Calm Sage Square Gel Set | Save for Your Next Appointment", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-18", "slot": "13:57", "status": "Ready", "pin_id": ""}, {"id": "PP-059", "file": "Squoval_nails_with_pressed_flower_202609051736.jpeg", "cluster": "Clean Girl Mauve & Botanical", "shape": "Squoval", "priority": "P2", "board": "spring nails", "title": "Delicate Pressed Flower Squoval Nails | Soft 2027 Inspo", "desc": "Short, impeccably prepped squoval and round nails with soft mauve or botanical accents are huge for 2027. Pin for inspiration and check the link for our healthy natural nail care routine.", "date": "2027-01-18", "slot": "19:21", "status": "Ready", "pin_id": ""}, {"id": "PP-060", "file": "Green_square_nails_with_gold_202609051736_2.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Square", "priority": "P2", "board": "💎 Nail Shapes Hub", "title": "Chic Emerald Square Set | Elevated Neutral Alternative", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-19", "slot": "09:25", "status": "Ready", "pin_id": ""}, {"id": "PP-061", "file": "Squoval_nails_with_pressed_flower_202609051736_2.jpeg", "cluster": "Clean Girl Mauve & Botanical", "shape": "Squoval", "priority": "P2", "board": "spring nails", "title": "Minimalist Floral Squoval Nails | Early Spring Preview", "desc": "Short, impeccably prepped squoval and round nails with soft mauve or botanical accents are huge for 2027. Pin for inspiration and check the link for our healthy natural nail care routine.", "date": "2027-01-19", "slot": "14:58", "status": "Ready", "pin_id": ""}, {"id": "PP-062", "file": "Green_square_nails_with_gold_202609051736_3.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Square", "priority": "P2", "board": "nails", "title": "Deep Forest Green Nails with Gold Accents | 2027 Inspo", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-19", "slot": "20:24", "status": "Ready", "pin_id": ""}, {"id": "PP-063", "file": "Squoval_nails_with_pressed_flower_202609051736_3.jpeg", "cluster": "Clean Girl Mauve & Botanical", "shape": "Squoval", "priority": "P2", "board": "spring nails", "title": "Delicate Pressed Flower Squoval Nails | Soft 2027 Inspo (2)", "desc": "Short, impeccably prepped squoval and round nails with soft mauve or botanical accents are huge for 2027. Pin for inspiration and check the link for our healthy natural nail care routine.", "date": "2027-01-20", "slot": "09:41", "status": "Ready", "pin_id": ""}, {"id": "PP-064", "file": "Olive_green_manicured_nails_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Classic", "priority": "P2", "board": "nails", "title": "Muted Olive Manicure | Earthy Quiet Luxury 2027", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-20", "slot": "12:41", "status": "Ready", "pin_id": ""}, {"id": "PP-065", "file": "Squoval_nails_with_pressed_flower_202609051736_4.jpeg", "cluster": "Clean Girl Mauve & Botanical", "shape": "Squoval", "priority": "P2", "board": "spring nails", "title": "Minimalist Floral Squoval Nails | Early Spring Preview (2)", "desc": "Short, impeccably prepped squoval and round nails with soft mauve or botanical accents are huge for 2027. Pin for inspiration and check the link for our healthy natural nail care routine.", "date": "2027-01-20", "slot": "17:28", "status": "Ready", "pin_id": ""}, {"id": "PP-066", "file": "Olive_green_nails_on_hand_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Classic", "priority": "P2", "board": "nails", "title": "Cozy Olive Green Classic Nails | Sweater Weather Inspo", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-20", "slot": "20:14", "status": "Ready", "pin_id": ""}, {"id": "PP-067", "file": "Olive_green_nails_on_sweater_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Classic", "priority": "P2", "board": "nails", "title": "Muted Olive Manicure | Earthy Quiet Luxury 2027 (2)", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-21", "slot": "09:03", "status": "Ready", "pin_id": ""}, {"id": "PP-068", "file": "Olive_green_nails_on_sweater_202609051736_2.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Classic", "priority": "P2", "board": "💎 Nail Shapes Hub", "title": "Muted Olive Manicure | Earthy Quiet Luxury 2027 (3)", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-21", "slot": "14:32", "status": "Ready", "pin_id": ""}, {"id": "PP-069", "file": "Sage_green_almond_nails_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Almond", "priority": "P2", "board": "nails", "title": "Calm Sage Almond Gel Set | Save for Your Next Appointment (2)", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-21", "slot": "19:10", "status": "Ready", "pin_id": ""}, {"id": "PP-070", "file": "Square_green_glossy_nails_202609051736.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Square", "priority": "P2", "board": "nails", "title": "Calm Sage Square Gel Set | Save for Your Next Appointment (2)", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-22", "slot": "09:14", "status": "Ready", "pin_id": ""}, {"id": "PP-071", "file": "Square_green_nails_202609051736_2.jpeg", "cluster": "Emerald & Moody Greens", "shape": "Square", "priority": "P2", "board": "💎 Nail Shapes Hub", "title": "Calm Sage Square Gel Set | Save for Your Next Appointment (3)", "desc": "Muted sage, cozy olive, and emerald green work year-round as chic alternatives to classic neutrals. Save this manicure to your board and tap the link for our nail shape & press-on sizing guide.", "date": "2027-01-22", "slot": "14:22", "status": "Ready", "pin_id": ""}, {"id": "PP-072", "file": "Almond_nails_in_warm_terracotta_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Almond", "priority": "P3", "board": "nails", "title": "Warm Terracotta Almond Manicure | Quiet Luxury Neutral", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-22", "slot": "20:33", "status": "Ready", "pin_id": ""}, {"id": "PP-073", "file": "Yellow_matte_round_nails_202609051736.jpeg", "cluster": "Butter & Soft Matte", "shape": "Short Round", "priority": "P3", "board": "spring nails", "title": "Soft Butter Yellow Matte Short Round Nails | Clean Minimalist Look", "desc": "Soft matte pastel tones offer a playful fresh-start manicure as we move through early 2027. Save for spring/everyday inspo and click the link for PastelPress nail guides.", "date": "2027-01-23", "slot": "08:57", "status": "Ready", "pin_id": ""}, {"id": "PP-074", "file": "Almond_shaped_nails_in_terracotta_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Almond", "priority": "P3", "board": "nails", "title": "Warm Terracotta Almond Manicure | Quiet Luxury Neutral (2)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-23", "slot": "12:36", "status": "Ready", "pin_id": ""}, {"id": "PP-075", "file": "Yellow_round_matte_nails_202609051736.jpeg", "cluster": "Butter & Soft Matte", "shape": "Short Round", "priority": "P3", "board": "spring nails", "title": "Warm Pastel Yellow Round Nails | Fresh 2027 Nail Inspo", "desc": "Soft matte pastel tones offer a playful fresh-start manicure as we move through early 2027. Save for spring/everyday inspo and click the link for PastelPress nail guides.", "date": "2027-01-23", "slot": "17:06", "status": "Ready", "pin_id": ""}, {"id": "PP-076", "file": "Almond_shaped_nails_in_terracotta_202609051736_2.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Almond", "priority": "P3", "board": "nails", "title": "Muted Clay Terracotta Almond Nails | 2027 Earth Tone Trend", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-23", "slot": "21:09", "status": "Ready", "pin_id": ""}, {"id": "PP-077", "file": "Yellow_round_matte_nails_202609051736_2.jpeg", "cluster": "Butter & Soft Matte", "shape": "Short Round", "priority": "P3", "board": "spring nails", "title": "Warm Pastel Yellow Round Nails | Fresh 2027 Nail Inspo (2)", "desc": "Soft matte pastel tones offer a playful fresh-start manicure as we move through early 2027. Save for spring/everyday inspo and click the link for PastelPress nail guides.", "date": "2027-01-24", "slot": "09:35", "status": "Ready", "pin_id": ""}, {"id": "PP-078", "file": "Almond_shaped_nails_in_terracotta_202609051736_3.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Almond", "priority": "P3", "board": "nails", "title": "Earthy Clay Red-Brown Almond Nails | Chic Everyday Color", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-24", "slot": "13:53", "status": "Ready", "pin_id": ""}, {"id": "PP-079", "file": "Yellow_round_nails_with_matte_202609051736.jpeg", "cluster": "Butter & Soft Matte", "shape": "Short Round", "priority": "P3", "board": "spring nails", "title": "Warm Pastel Yellow Round Nails | Fresh 2027 Nail Inspo (3)", "desc": "Soft matte pastel tones offer a playful fresh-start manicure as we move through early 2027. Save for spring/everyday inspo and click the link for PastelPress nail guides.", "date": "2027-01-24", "slot": "20:40", "status": "Ready", "pin_id": ""}, {"id": "PP-080", "file": "Coffin_nails_near_fall_foliage_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Coffin", "priority": "P3", "board": "nails", "title": "Burnt Sienna Coffin Manicure | Rich Seasonal Nail Inspo", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-25", "slot": "08:55", "status": "Ready", "pin_id": ""}, {"id": "PP-081", "file": "Coffin_nails_near_fall_foliage_202609051736_2.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Coffin", "priority": "P3", "board": "nails", "title": "Burnt Sienna Coffin Manicure | Rich Seasonal Nail Inspo (2)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-25", "slot": "15:29", "status": "Ready", "pin_id": ""}, {"id": "PP-082", "file": "Hand_holding_cinnamon_stick_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Spiced Brown Classic Nails | Cozy Season Inspo", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-25", "slot": "18:27", "status": "Ready", "pin_id": ""}, {"id": "PP-083", "file": "Hand_holding_cinnamon_stick_202609051736_2.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Spiced Brown Classic Nails | Cozy Season Inspo (2)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-26", "slot": "08:27", "status": "Ready", "pin_id": ""}, {"id": "PP-084", "file": "Hand_holding_cinnamon_stick_202609051736_3.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Spiced Brown Classic Nails | Cozy Season Inspo (3)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-26", "slot": "13:20", "status": "Ready", "pin_id": ""}, {"id": "PP-085", "file": "Hand_holding_cinnamon_stick_202609051736_4.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Spiced Brown Classic Nails | Cozy Season Inspo (4)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-26", "slot": "17:26", "status": "Ready", "pin_id": ""}, {"id": "PP-086", "file": "Hand_holding_pumpkin_spice_latte_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Spiced Latte Manicure | Neutral Warm-Tone Nail Ideas", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-26", "slot": "21:17", "status": "Ready", "pin_id": ""}, {"id": "PP-087", "file": "Hand_holding_pumpkin_spice_latte_202609051736_2.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Spiced Latte Manicure | Neutral Warm-Tone Nail Ideas (2)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-27", "slot": "09:01", "status": "Ready", "pin_id": ""}, {"id": "PP-088", "file": "Hand_holding_pumpkin_spice_latte_202609051736_3.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Spiced Latte Manicure | Neutral Warm-Tone Nail Ideas (3)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-27", "slot": "14:02", "status": "Ready", "pin_id": ""}, {"id": "PP-089", "file": "Hand_holding_pumpkin_spice_latte_202609051736_4.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Spiced Latte Manicure | Neutral Warm-Tone Nail Ideas (4)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-27", "slot": "19:16", "status": "Ready", "pin_id": ""}, {"id": "PP-090", "file": "Nails_near_fall_foliage_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Amber & Earth-Tone Classic Nails | Cozy Aesthetic", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-28", "slot": "09:47", "status": "Ready", "pin_id": ""}, {"id": "PP-091", "file": "Nails_near_fall_foliage_202609051736_2.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Classic", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Amber & Earth-Tone Classic Nails | Cozy Aesthetic (2)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-28", "slot": "14:24", "status": "Ready", "pin_id": ""}, {"id": "PP-092", "file": "Orange_square_nails_with_leaves_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Square", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Burnt Sienna Square Manicure | Rich Seasonal Nail Inspo", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-28", "slot": "20:20", "status": "Ready", "pin_id": ""}, {"id": "PP-093", "file": "Square_nails_near_autumn_leaves_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Square", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Amber & Earth-Tone Square Nails | Cozy Aesthetic", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-29", "slot": "09:21", "status": "Ready", "pin_id": ""}, {"id": "PP-094", "file": "Square_nails_near_autumn_leaves_202609051736_2.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Square", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Amber & Earth-Tone Square Nails | Cozy Aesthetic (2)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-29", "slot": "12:58", "status": "Ready", "pin_id": ""}, {"id": "PP-095", "file": "Square_nails_with_fall_leaves_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Square", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Warm Amber & Earth-Tone Square Nails | Cozy Aesthetic (3)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-29", "slot": "16:28", "status": "Ready", "pin_id": ""}, {"id": "PP-096", "file": "Square_orange_nails_with_leaves_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Square", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Burnt Sienna Square Manicure | Rich Seasonal Nail Inspo (2)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-29", "slot": "21:10", "status": "Ready", "pin_id": ""}, {"id": "PP-097", "file": "Square_orange_nails_with_leaves_202609051736_2.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Square", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Burnt Sienna Square Manicure | Rich Seasonal Nail Inspo (3)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-30", "slot": "09:44", "status": "Ready", "pin_id": ""}, {"id": "PP-098", "file": "Squoval_nails_with_autumn_leaves_202609051736.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Squoval", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Burnt Sienna Squoval Manicure | Rich Seasonal Nail Inspo", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-30", "slot": "13:57", "status": "Ready", "pin_id": ""}, {"id": "PP-099", "file": "Squoval_nails_with_autumn_leaves_202609051736_2.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Squoval", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Burnt Sienna Squoval Manicure | Rich Seasonal Nail Inspo (2)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-30", "slot": "19:03", "status": "Ready", "pin_id": ""}, {"id": "PP-100", "file": "Squoval_nails_with_autumn_leaves_202609051736_3.jpeg", "cluster": "Cozy Clay & Warm Earth", "shape": "Squoval", "priority": "P3", "board": "🔮 Trending Nail Aesthetics", "title": "Burnt Sienna Squoval Manicure | Rich Seasonal Nail Inspo (3)", "desc": "Warm clay, cinnamon, and earthy amber tones bring cozy comfort to cooler days. Note: seasonal cozy-prop shot—best mixed in between core Winter/Evergreen pins. Tap the link for our nail guides.", "date": "2027-01-31", "slot": "09:37", "status": "Ready", "pin_id": ""}], "updated_at": "2027-01-01 13:47 IST", "account": "PastelPressNails", "total_days": 30, "end_date": "2027-01-31"};
+document.getElementById("updatedAt").textContent = DATA.updated_at;
+
+const s = DATA.summary;
+const kpis = [
+  { label: "90-Day Impressions", val: s.IMPRESSION.toLocaleString(), sub: "Avg 3,133/day (last 30d)" },
+  { label: "90-Day Saves", val: s.SAVE.toLocaleString(), sub: "+59% vs prior 30d" },
+  { label: "Pin Clicks", val: s.PIN_CLICK.toLocaleString(), sub: (s.PIN_CLICK_RATE * 100).toFixed(2) + "% click rate" },
+  { label: "Outbound Clicks", val: s.OUTBOUND_CLICK.toLocaleString(), sub: "Add landing page link to grow" },
+  { label: "Ready Queue", val: "98", sub: "Spread over " + DATA.total_days + " days (to " + DATA.end_date + ")" },
+];
+document.getElementById("kpis").innerHTML = kpis.map(k => `
+  <div class="card">
+    <div class="kpi-label">${k.label}</div>
+    <div class="kpi-val">${k.val}</div>
+    <div class="kpi-sub">${k.sub}</div>
+  </div>
+`).join("");
+
+// Inline SVG Bar Chart for Daily Impressions
+const chartEl = document.getElementById("chart");
+const d = DATA.daily;
+const maxImp = Math.max(...d.map(x => x.imp));
+const w = 700, h = 180, pad = 6;
+const bw = (w - pad * 2) / d.length;
+const bars = d.map((x, i) => {
+  const bh = Math.max(2, (x.imp / maxImp) * (h - 24));
+  const rx = pad + i * bw;
+  const ry = h - 18 - bh;
+  return `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${Math.max(1.5, bw - 1.5).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${x.imp === maxImp ? '#4B2E3E' : '#B96B78'}"><title>${x.date}: ${x.imp.toLocaleString()} impressions, ${x.save} saves</title></rect>`;
+}).join("");
+chartEl.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:100%">
+  ${bars}
+  <text x="${pad}" y="${h - 2}" font-size="11" fill="#6E5E65">${d[0].date}</text>
+  <text x="${w - pad}" y="${h - 2}" font-size="11" fill="#6E5E65" text-anchor="end">${d[d.length-1].date}</text>
+</svg>`;
+
+// Boards breakdown
+const boardEntries = Object.entries(DATA.boards).sort((a, b) => b[1] - a[1]);
+const maxB = boardEntries[0][1];
+document.getElementById("boards").innerHTML = boardEntries.map(([name, cnt]) => `
+  <div class="bar-row">
+    <span>${name}</span>
+    <strong>${cnt}</strong>
+    <div class="bar-track"><div class="bar-fill" style="width:${(cnt/maxB*100).toFixed(1)}%"></div></div>
+  </div>
+`).join("");
+
+const bf = document.getElementById("boardFilter");
+boardEntries.forEach(([name]) => {
+  const opt = document.createElement("option");
+  opt.value = name;
+  opt.textContent = name;
+  bf.appendChild(opt);
+});
+
+let activeStatus = "all";
+const tbody = document.getElementById("tbody");
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const bv = bf.value;
+  const filtered = DATA.queue.filter(item => {
+    if (activeStatus !== "all" && item.status !== activeStatus) return false;
+    if (bv && item.board !== bv) return false;
+    if (q && !(item.title + " " + item.file + " " + item.cluster + " " + item.board + " " + item.id).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById("queueCount").textContent = filtered.length + " shown";
+  tbody.innerHTML = filtered.map(item => `
+    <tr>
+      <td><strong>${item.id}</strong></td>
+      <td><div>${item.date}</div><div class="muted">${item.slot === '-' ? 'Live' : item.slot}</div></td>
+      <td>
+        <div><strong>${item.title}</strong></div>
+        <div class="muted">${item.file} &middot; ${item.cluster}</div>
+      </td>
+      <td>${item.board}</td>
+      <td>${item.priority}</td>
+      <td><span class="status-pill ${item.status === 'Ready' ? 'status-Ready' : 'status-Posted'}">${item.status}</span></td>
+    </tr>
+  `).join("");
+}
+document.getElementById("search").addEventListener("input", render);
+bf.addEventListener("change", render);
+document.querySelectorAll(".pill-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeStatus = btn.dataset.filter;
+    render();
+  });
+});
+render();
+</script>
+</body>
+</html>
